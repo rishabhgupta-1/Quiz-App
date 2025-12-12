@@ -1,17 +1,12 @@
 import React, { useState } from 'react';
 import { useGame } from '../../context/GameContext';
 import { audioService } from '../../services/audioService';
-import { Gamepad2, ChevronLeft, ChevronRight } from 'lucide-react';
-
-const AVATAR_SEEDS = [
-  'Felix', 'Aneka', 'Milo', 'Sora', 'Bella', 'Jack', 'Luna', 'Oliver', 'Leo', 'Max'
-];
+import { Gamepad2 } from 'lucide-react';
 
 export const PlayerJoin: React.FC = () => {
   const { playerActions } = useGame();
   const [nickname, setNickname] = useState('');
   const [pin, setPin] = useState(''); 
-  const [selectedAvatarIdx, setSelectedAvatarIdx] = useState(0);
 
   const getAvatarUrl = (seed: string) => `https://api.dicebear.com/9.x/adventurer/svg?seed=${seed}`;
 
@@ -19,17 +14,11 @@ export const PlayerJoin: React.FC = () => {
     e.preventDefault();
     if (nickname.trim()) {
       audioService.playJoin();
-      const avatarUrl = getAvatarUrl(AVATAR_SEEDS[selectedAvatarIdx]);
+      // Generate a random seed for the avatar
+      const randomSeed = Math.random().toString(36).substring(7) + Date.now().toString();
+      const avatarUrl = getAvatarUrl(randomSeed);
       playerActions.joinGame(nickname, avatarUrl);
     }
-  };
-
-  const nextAvatar = () => {
-    setSelectedAvatarIdx((prev) => (prev + 1) % AVATAR_SEEDS.length);
-  };
-
-  const prevAvatar = () => {
-    setSelectedAvatarIdx((prev) => (prev - 1 + AVATAR_SEEDS.length) % AVATAR_SEEDS.length);
   };
 
   return (
@@ -42,25 +31,6 @@ export const PlayerJoin: React.FC = () => {
         </div>
         
         <form onSubmit={handleJoin} className="p-8 space-y-6">
-          <div className="flex flex-col items-center">
-             <label className="block text-sm font-medium text-gray-700 mb-3">Choose Avatar</label>
-             <div className="flex items-center gap-4">
-                <button type="button" onClick={prevAvatar} className="p-2 rounded-full hover:bg-gray-100 text-gray-500">
-                    <ChevronLeft className="w-6 h-6" />
-                </button>
-                <div className="w-24 h-24 rounded-full border-4 border-indigo-100 bg-indigo-50 overflow-hidden relative">
-                    <img 
-                        src={getAvatarUrl(AVATAR_SEEDS[selectedAvatarIdx])} 
-                        alt="Avatar" 
-                        className="w-full h-full object-cover"
-                    />
-                </div>
-                <button type="button" onClick={nextAvatar} className="p-2 rounded-full hover:bg-gray-100 text-gray-500">
-                    <ChevronRight className="w-6 h-6" />
-                </button>
-             </div>
-          </div>
-
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">Game PIN</label>
             <input
