@@ -1,0 +1,5 @@
+{
+  "name": "QuizMind - Realtime AI Quiz Platform",
+  "description": "A high-performance, real-time polling and quizzing application powered by Gemini AI. Features a Host/Player architecture simulated via BroadcastChannel for multi-tab testing without a backend.",
+  "requestFramePermissions": []
+}
